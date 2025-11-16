@@ -88,6 +88,7 @@ set (BC7ENC_SRC_LIST ${COMMON_SRC_LIST}
 	rdo_bc_encoder.cpp
 	rdo_bc_encoder.h
 	bc7e.ispc
+	ffi.cpp
 	)
 
 if (NOT MSVC)

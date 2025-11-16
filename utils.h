@@ -1823,6 +1823,13 @@ public:
 	inline color_quad_u8& operator()(uint32_t x, uint32_t y) { assert((x < m_width) && (y < m_height));  return m_pixels[x + m_width * y]; }
 	inline const color_quad_u8& operator()(uint32_t x, uint32_t y) const { assert((x < m_width) && (y < m_height));  return m_pixels[x + m_width * y]; }
 
+	// unsafe function that should only be called when it's guaranteed that index < m_width * m_height
+	// used for hot branchless loops copying data (see ffi.cpp)
+	inline void set_index_color_unsafe(int index, color_quad_u8& color)
+	{
+		m_pixels[index] = color;
+	}
+
 	image_u8& clear()
 	{
 		m_width = m_height = 0;

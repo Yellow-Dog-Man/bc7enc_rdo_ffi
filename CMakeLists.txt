@@ -75,7 +75,6 @@ set (BC7ENC_SRC_LIST ${COMMON_SRC_LIST}
 	bc7decomp.h
 	lodepng.cpp	
 	lodepng.h
-	test.cpp
 	rgbcx.cpp
 	rgbcx.h
 	rgbcx_table4.h
@@ -91,18 +90,31 @@ set (BC7ENC_SRC_LIST ${COMMON_SRC_LIST}
 	bc7e.ispc
 	)
 
-if (NOT SUPPORT_BC7E)
-		add_executable(bc7enc ${BC7ENC_SRC_LIST})
-else()
-	if (NOT MSVC)
-		add_executable(bc7enc ${BC7ENC_SRC_LIST} ${CMAKE_SOURCE_DIR}/bc7e.o ${CMAKE_SOURCE_DIR}/bc7e_avx.o ${CMAKE_SOURCE_DIR}/bc7e_avx2.o ${CMAKE_SOURCE_DIR}/bc7e_sse2.o ${CMAKE_SOURCE_DIR}/bc7e_sse4.o)
-	else()
-		add_executable(bc7enc ${BC7ENC_SRC_LIST} ${CMAKE_SOURCE_DIR}/bc7e.obj ${CMAKE_SOURCE_DIR}/bc7e_avx.obj ${CMAKE_SOURCE_DIR}/bc7e_avx2.obj ${CMAKE_SOURCE_DIR}/bc7e_sse2.obj ${CMAKE_SOURCE_DIR}/bc7e_sse4.obj)
-	endif()
-endif()
-
 if (NOT MSVC)
-	target_link_libraries(bc7enc m)
+	set (BC7E_SRC_LIST
+		${CMAKE_SOURCE_DIR}/bc7e.o
+		${CMAKE_SOURCE_DIR}/bc7e_avx.o
+		${CMAKE_SOURCE_DIR}/bc7e_avx2.o
+		${CMAKE_SOURCE_DIR}/bc7e_sse2.o
+		${CMAKE_SOURCE_DIR}/bc7e_sse4.o
+	)
+else()
+	set (BC7E_SRC_LIST
+		${CMAKE_SOURCE_DIR}/bc7e.obj
+		${CMAKE_SOURCE_DIR}/bc7e_avx.obj
+		${CMAKE_SOURCE_DIR}/bc7e_avx2.obj
+		${CMAKE_SOURCE_DIR}/bc7e_sse2.obj
+		${CMAKE_SOURCE_DIR}/bc7e_sse4.obj
+	)
 endif()
 
+if (NOT SUPPORT_BC7E)
+		add_executable(bc7enc_exe ${BC7ENC_SRC_LIST} test.cpp)
+		add_library(bc7enc SHARED ${BC7ENC_SRC_LIST})
+else()
+		add_executable(bc7enc_exe ${BC7ENC_SRC_LIST} ${BC7E_SRC_LIST} test.cpp)
+		add_library(bc7enc SHARED ${BC7ENC_SRC_LIST} ${BC7E_SRC_LIST})
+endif()
 
+# dont't conflict names
+set_property(TARGET bc7enc_exe PROPERTY OUTPUT_NAME bc7enc)

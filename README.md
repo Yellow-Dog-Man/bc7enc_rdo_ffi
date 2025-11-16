@@ -1,3 +1,9 @@
+This repo is a fork of [bc7enc_rdo](https://github.com/richgel999/bc7enc_rdo) that adds a very simple FFI interface in `ffi.cpp` and incorperates some [unmerged PRs](https://github.com/richgel999/bc7enc_rdo/pulls?q=is%3Apr+is%3Aopen+) in the original repo for speed gains.
+
+Its primary purpose is for [bc7enc.NET](https://git.unix.dog/yosh/bc7enc.NET) for [resonite](https://git.unix.dog/yosh/ResoniteBC7Enc).
+
+## Original README
+
 bc7enc - Fast BC1-7 GPU texture encoders with Rate Distortion Optimization (RDO)
 
 This repo contains fast texture encoders for BC1-7. All formats support a simple post-processing transform on the encoded texture data designed to trade off quality for smaller compressed file sizes using LZ compression. Significant (10-50%) size reductions are possible. The BC7 encoder also supports a "reduced entropy" mode using the -e option which causes the output to be biased/weighted in various ways which minimally impact quality, which results in 5-10% smaller file sizes with no slowdowns in encoding time.

@@ -2,6 +2,12 @@ This repo is a fork of [bc7enc_rdo](https://github.com/richgel999/bc7enc_rdo) th
 
 Its primary purpose is for [bc7enc.NET](https://git.unix.dog/yosh/bc7enc.NET) for [resonite](https://git.unix.dog/yosh/ResoniteBC7Enc).
 
+LINUX USERS: ispc should be available from your package manager. Install it before compiling.
+
+WINDOWS USERS: before compiling, download [ispc-windows.zip](https://github.com/ispc/ispc/releases) and place `bin/ispc.exe` into the root of this repository.
+
+Verify that it says `bc7e.ispc (-U option) is supported in this build.` at the bottom of the output when running `bc7enc` or `bc7enc.exe`.
+
 ## Original README
 
 bc7enc - Fast BC1-7 GPU texture encoders with Rate Distortion Optimization (RDO)

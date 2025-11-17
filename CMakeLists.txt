@@ -73,14 +73,10 @@ set (BC7ENC_SRC_LIST ${COMMON_SRC_LIST}
 	bc7decomp.cpp
 	bc7decomp_ref.cpp
 	bc7decomp.h
-	lodepng.cpp	
-	lodepng.h
 	rgbcx.cpp
 	rgbcx.h
 	rgbcx_table4.h
 	rgbcx_table4_small.h
-	utils.cpp
-	utils.h
 	miniz.h
 	dds_defs.h
 	ert.cpp
@@ -110,10 +106,10 @@ else()
 endif()
 
 if (NOT SUPPORT_BC7E)
-		add_executable(bc7enc_exe ${BC7ENC_SRC_LIST} test.cpp)
+		add_executable(bc7enc_exe ${BC7ENC_SRC_LIST} utils.cpp utils.h lodepng.cpp lodepng.h test.cpp)
 		add_library(bc7enc SHARED ${BC7ENC_SRC_LIST})
 else()
-		add_executable(bc7enc_exe ${BC7ENC_SRC_LIST} ${BC7E_SRC_LIST} test.cpp)
+		add_executable(bc7enc_exe ${BC7ENC_SRC_LIST} ${BC7E_SRC_LIST} utils.cpp utils.h lodepng.cpp lodepng.h test.cpp)
 		add_library(bc7enc SHARED ${BC7ENC_SRC_LIST} ${BC7E_SRC_LIST})
 endif()
 

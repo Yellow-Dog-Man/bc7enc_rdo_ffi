@@ -10,6 +10,12 @@ typedef uint64_t u64;
 
 #define MAX_IMG_SIDE 16384
 
+#ifdef _MSC_VER
+#define DllExport __declspec(dllexport)
+#else
+#define DllExport
+#endif
+
 extern "C" {
 
 typedef enum : u32 {
@@ -35,6 +41,7 @@ typedef enum : u32 { BC1 = 1, BC3 = 3, BC4, BC5, BC7 = 7 } EncodeFormat;
 // dest is expected to be able to hold the pixel data
 // w/h is expected to be <= 16384 for resonite
 #define DIE(e) do { ret = e; return ret; } while(0);
+DllExport
 ErrorCode encode_pixels(utils::color_quad_u8 *pixels, void *dest, const u32 imgw, const u32 imgh,
 	const EncodeFormat format, u8 perceptual
 ) {

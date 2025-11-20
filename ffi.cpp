@@ -7,6 +7,10 @@ typedef uint8_t  u8;
 typedef uint32_t u32;
 typedef uint32_t u16;
 typedef uint64_t u64;
+typedef int8_t   i8;
+typedef int32_t  i32;
+typedef int32_t  i16;
+typedef int64_t  i64;
 
 #define MAX_IMG_SIDE 16384
 
@@ -26,15 +30,18 @@ typedef enum : u32 {
 	EC_ENCODER_ENCODE_FAILED = 4,
 } ErrorCode;
 
-// w/h known externally
-typedef struct {
-	void *blocks;
-	u32 num_blocks;
-	ErrorCode ec;
-} EncodedImage;
-
 // BC2 & BC6 not used
-typedef enum : u32 { BC1 = 1, BC3 = 3, BC4, BC5, BC7 = 7 } EncodeFormat;
+typedef enum : u8 { F_BC1 = 1, F_BC3 = 3, F_BC4, F_BC5, F_BC7 = 7 } EncodeFormat;
+
+// sizeof(bool) is technically implementation defined as per the C++ standard.
+// therefore, we'll just make this struct and map them manually.
+// it also means we don't need to expose settings that don't need to be touched
+typedef struct {
+	EncodeFormat format;
+	u8 bc13_quality;     // 0-18
+	u8 bc7_perceptual;   // bool
+	u8 bc7_quality_base; // 0-6 for ISPC, 0-4 for non-ISPC
+} BC7EncParams;
 
 // Encode pixels to a format
 // pixels is expected to be in 8-bit RGBA format *only* and >= imgw * imgh
@@ -42,8 +49,8 @@ typedef enum : u32 { BC1 = 1, BC3 = 3, BC4, BC5, BC7 = 7 } EncodeFormat;
 // w/h is expected to be <= 16384 for resonite
 #define DIE(e) do { ret = e; return ret; } while(0);
 DllExport
-ErrorCode encode_pixels(utils::color_quad_u8 *pixels, void *dest, const u32 imgw, const u32 imgh,
-	const EncodeFormat format, u8 perceptual
+ErrorCode encode_pixels(utils::color_quad_u8 *pixels, void *dest,
+	const u32 imgw, const u32 imgh, BC7EncParams iparams
 ) {
 	ErrorCode ret;
 	rdo_bc::rdo_bc_params params;
@@ -51,17 +58,19 @@ ErrorCode encode_pixels(utils::color_quad_u8 *pixels, void *dest, const u32 imgw
 	if (imgw > MAX_IMG_SIDE || imgh > MAX_IMG_SIDE) {
 		DIE(EC_IMG_TOO_BIG);
 	}
-	switch (format) {
-		case BC1: params.m_dxgi_format = DXGI_FORMAT_BC1_UNORM; break;
-		case BC3: params.m_dxgi_format = DXGI_FORMAT_BC3_UNORM; break;
-		case BC4: params.m_dxgi_format = DXGI_FORMAT_BC4_UNORM; break;
-		case BC5: params.m_dxgi_format = DXGI_FORMAT_BC5_UNORM; break;
-		case BC7: params.m_dxgi_format = DXGI_FORMAT_BC7_UNORM; break;
+	switch (iparams.format) {
+		case F_BC1: params.m_dxgi_format = DXGI_FORMAT_BC1_UNORM; break;
+		case F_BC3: params.m_dxgi_format = DXGI_FORMAT_BC3_UNORM; break;
+		case F_BC4: params.m_dxgi_format = DXGI_FORMAT_BC4_UNORM; break;
+		case F_BC5: params.m_dxgi_format = DXGI_FORMAT_BC5_UNORM; break;
+		case F_BC7: params.m_dxgi_format = DXGI_FORMAT_BC7_UNORM; break;
 		default:  DIE(EC_BAD_FORMAT);
 	}
 
 	// set misc params
-	params.m_perceptual = (bool)perceptual;
+	params.m_bc1_quality_level = iparams.bc13_quality;
+	params.m_perceptual = (bool)iparams.bc7_perceptual;
+	params.m_bc7_uber_level = iparams.bc7_quality_base;
 
 	// make u8 image
 	// TODO: allow the encoder to directly read from a pointer and length

@@ -27,7 +27,8 @@ jobs:
             ispc_sha256: ddb892a25ffb2f212a63c59540262556e50cc72b1b0c89bed7735d66da69626d
             exe: build/bc7enc
             lib: build/libbc7enc.so
-          - os: windows-latest
+          # pinned: windows-latest has VS 2026, which this CMake version does not know
+          - os: windows-2022
             rid: win-x64
             ispc: windows.zip
             ispc_sha256: 148d5cd96abe7501c730d5fbd00f1f0c893b96bfeada38d1811c9b6251e86a5c

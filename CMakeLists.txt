@@ -43,17 +43,24 @@ else()
 endif()
 
 # BC7E support
-set (BC7E_SRC_LIST
-	${CMAKE_SOURCE_DIR}/bc7e.${OBJECT_SUFFIX}
-	${CMAKE_SOURCE_DIR}/bc7e_avx.${OBJECT_SUFFIX}
-	${CMAKE_SOURCE_DIR}/bc7e_sse2.${OBJECT_SUFFIX}
-	${CMAKE_SOURCE_DIR}/bc7e_sse4.${OBJECT_SUFFIX}
-	${CMAKE_SOURCE_DIR}/bc7e_avx2.${OBJECT_SUFFIX}
-)
+if (CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
+	# a single ISPC target only emits the un-suffixed object
+	set (BC7E_ISPC_TARGETS neon-i32x4)
+	set (BC7E_SRC_LIST ${CMAKE_SOURCE_DIR}/bc7e.${OBJECT_SUFFIX})
+else()
+	set (BC7E_ISPC_TARGETS sse2,sse4,avx,avx2)
+	set (BC7E_SRC_LIST
+		${CMAKE_SOURCE_DIR}/bc7e.${OBJECT_SUFFIX}
+		${CMAKE_SOURCE_DIR}/bc7e_avx.${OBJECT_SUFFIX}
+		${CMAKE_SOURCE_DIR}/bc7e_sse2.${OBJECT_SUFFIX}
+		${CMAKE_SOURCE_DIR}/bc7e_sse4.${OBJECT_SUFFIX}
+		${CMAKE_SOURCE_DIR}/bc7e_avx2.${OBJECT_SUFFIX}
+	)
+endif()
 set(ISPC "ispc" CACHE STRING "Command to run for ISPC")
 if (SUPPORT_BC7E)
 	add_custom_command(OUTPUT ${BC7E_SRC_LIST}
-		COMMAND ${ISPC} -g -O2 ${CMAKE_SOURCE_DIR}/bc7e.ispc -o ${CMAKE_SOURCE_DIR}/bc7e.${OBJECT_SUFFIX} -h ${CMAKE_SOURCE_DIR}/bc7e_ispc.h --target=sse2,sse4,avx,avx2 --opt=fast-math --opt=disable-assertions --pic
+		COMMAND ${ISPC} -g -O2 ${CMAKE_SOURCE_DIR}/bc7e.ispc -o ${CMAKE_SOURCE_DIR}/bc7e.${OBJECT_SUFFIX} -h ${CMAKE_SOURCE_DIR}/bc7e_ispc.h --target=${BC7E_ISPC_TARGETS} --opt=fast-math --opt=disable-assertions --pic
 			DEPENDS bc7e.ispc
 	)
 endif()
@@ -69,7 +76,7 @@ endif()
 # BC7E preprocessor
 set(CMAKE_CXX_FLAGS  "${CMAKE_CXX_FLAGS} ${GCC_COMPILE_FLAGS}")
 if (SUPPORT_BC7E)
-	set(CMAKE_CXX_FLAGS "-DSUPPORT_BC7E=1")
+	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DSUPPORT_BC7E=1")
 endif()
 
 # misc C/XX flags

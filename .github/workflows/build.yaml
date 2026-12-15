@@ -1,0 +1,73 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+env:
+  CMAKE_VERSION: "4.1.2"
+  ISPC_VERSION: "1.32.0"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Ubuntu 22.04 rather than latest, to keep the required glibc version low
+          - os: ubuntu-22.04
+            rid: linux-x64
+            ispc: linux.tar.gz
+            ispc_sha256: faf266bda2b702d68976ffd26bbd36c1ddba43424cc3c44f25b092cd1aa1f64a
+            exe: build/bc7enc
+            lib: build/libbc7enc.so
+          - os: ubuntu-22.04-arm
+            rid: linux-arm64
+            ispc: linux.aarch64.tar.gz
+            ispc_sha256: ddb892a25ffb2f212a63c59540262556e50cc72b1b0c89bed7735d66da69626d
+            exe: build/bc7enc
+            lib: build/libbc7enc.so
+          - os: windows-latest
+            rid: win-x64
+            ispc: windows.zip
+            ispc_sha256: 148d5cd96abe7501c730d5fbd00f1f0c893b96bfeada38d1811c9b6251e86a5c
+            exe: build/Release/bc7enc.exe
+            lib: build/Release/bc7enc.dll
+
+    runs-on: ${{ matrix.os }}
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install CMake
+        run: pip install "cmake==$CMAKE_VERSION"
+      - name: Install ISPC
+        run: |
+          archive="ispc-v$ISPC_VERSION-${{ matrix.ispc }}"
+          curl -fsSLO "https://github.com/ispc/ispc/releases/download/v$ISPC_VERSION/$archive"
+          echo "${{ matrix.ispc_sha256 }} *$archive" | sha256sum -c -
+          cmake -E tar xf "$archive"
+          dir="${archive%.tar.gz}"
+          echo "ISPC=${GITHUB_WORKSPACE//\\//}/${dir%.zip}/bin/ispc" >> "$GITHUB_ENV"
+      - name: Generate build files
+        run: cmake -B build -D SUPPORT_BC7E=TRUE -D ISPC="$ISPC"
+      # not parallel: both targets share the ISPC custom command
+      - name: Build library
+        run: cmake --build build --config Release
+      - name: Check BC7E is built in
+        run: |
+          # no arguments prints the usage text and exits non-zero
+          usage=$(${{ matrix.exe }} 2>&1 || true)
+          grep -F "bc7e.ispc (-U option) is supported" <<< "$usage"
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: bc7enc-${{ matrix.rid }}
+          path: ${{ matrix.lib }}
